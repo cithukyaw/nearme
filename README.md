@@ -1,4 +1,4 @@
-# Google API Nearby Places
+# NearMe
 
 A Node.js application that fetches place data using the Google Places API (New) and exports results to JSON and CSV files.
 
