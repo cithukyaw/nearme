@@ -36,15 +36,15 @@ A Node.js application that fetches place data using the Google Places API (New) 
 
 ```bash
 # Search nearby places (caters to location in searchNearby.js)
-npm run search:nearby
+npm run search:nearby <latitude> <longitude>
 
-# Search places by text query in Chiang Mai
-npm run search:text
+# Search places by text query in a place/city
+npm run search:text <place>
 ```
 
 Output files are generated in the project root:
 - `nearby_places.json` / `nearby_places.csv` (from nearby search)
-- `chiang_mai_places.json` / `chiang_mai_places.csv` (from text search)
+- `<place>_places.json` / `<place>_places.csv` (from text search)
 
 ## Project Structure
 

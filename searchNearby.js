@@ -42,19 +42,21 @@ async function fetchNearbyPlaces(types, lat, lon, radius = 5000) {
 }
 
 async function run() {
-  // Default location: Chiang Mai city center
-  // const lat = 18.7883;
-  // const lon = 98.9853;
+  const args = process.argv.slice(2);
 
-  // Ornsirin Ville Sansai:
-  const lat = 18.869740398694756;
-  const lon = 99.01393702217827;
-  const categories = ["hospital", "school", "supermarket"]; // Adjusted 'market' to 'supermarket' for proper type
+  if (args.length === 1) {
+    console.error("Error: Please provide both latitude and longitude, or none for defaults.");
+    process.exit(1);
+  }
+
+  const lat = args.length >= 2 ? parseFloat(args[0]) : 18.869740398694756;
+  const lon = args.length >= 2 ? parseFloat(args[1]) : 99.01393702217827;
+  const categories = ["hospital", "school", "supermarket"];
   let allResults = [];
   let allPlacesJson = {};
 
   for (const cat of categories) {
-    console.log(`Fetching nearby ${cat}s...`);
+    console.log(`Fetching ${cat}s nearby ${lat}, ${lon}...`);
     const places = await fetchNearbyPlaces([cat], lat, lon);
 
     allPlacesJson[cat] = places;

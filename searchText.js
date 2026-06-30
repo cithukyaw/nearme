@@ -1,12 +1,13 @@
 const axios = require("axios");
 const fs = require("fs");
+const slugger = require("github-slugger");
 const { Parser } = require("json2csv");
 
 const API_KEY = process.env.GOOGLE_API_KEY;
 const ENDPOINT = "https://places.googleapis.com/v1/places:searchText";
 
 // Search nearby places by an area - Chiang Mai
-async function fetchPlaces(category, city = "Chiang Mai") {
+async function fetchPlaces(category, city) {
   try {
     const response = await axios.post(
       ENDPOINT,
@@ -32,13 +33,14 @@ async function fetchPlaces(category, city = "Chiang Mai") {
 }
 
 async function run() {
+  const city = process.argv[2] || "Chiang Mai";
   const categories = ["hospital", "school", "market"];
   let allResults = [];
   let allPlacesJson = {};
 
   for (const cat of categories) {
-    console.log(`Fetching ${cat}s...`);
-    const places = await fetchPlaces(cat);
+    console.log(`Fetching ${cat}s around ${city}...`);
+    const places = await fetchPlaces(cat, city);
 
     allPlacesJson = { allPlacesJson, ...places };
 
@@ -54,13 +56,12 @@ async function run() {
     allResults = allResults.concat(flattened);
   }
 
+  const basename = `${slugger.slug(city)}_places`;
   // --- Output 1: JSON File ---
   try {
-    fs.writeFileSync(
-      "chiang_mai_places.json",
-      JSON.stringify(allPlacesJson, null, 4),
-    );
-    console.log("Success! chiang_mai_places.json has been created.");
+    let file = `${basename}.json`;
+    fs.writeFileSync(file, JSON.stringify(allPlacesJson, null, 4));
+    console.log(`Success! ${file} has been created.`);
   } catch (err) {
     console.error("Error generating JSON:", err);
   }
@@ -69,8 +70,9 @@ async function run() {
   try {
     const parser = new Parser();
     const csv = parser.parse(allResults);
-    fs.writeFileSync("chiang_mai_places.csv", csv);
-    console.log("Success! chiang_mai_places.csv has been created.");
+    let file = `${basename}.csv`;
+    fs.writeFileSync(file, csv);
+    console.log(`Success! ${file} has been created.`);
   } catch (err) {
     console.error("Error generating CSV:", err);
   }
